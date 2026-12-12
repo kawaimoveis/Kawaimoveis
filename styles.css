@@ -1,0 +1,102 @@
+:root{
+  --navy:#0E2240; --navy2:#16305A; --navy3:#2F4A78;
+  --claro:#F3F6FA; --texto-claro:#F2F5FA; --muted-claro:#B7C3D6;
+  --texto:#0E2240; --muted:#4E5D74; --borda:#D5DDE8; --slot:#DCE4EF;
+  --ouro:#E2B86B; --verde:#25D366;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--navy);color:var(--texto-claro);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:var(--ouro)}
+h1,h2,h3,.titulo{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-0.02em;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:20px 0}
+.marca{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--texto-claro)}
+.marca b{font-family:"Space Grotesk",sans-serif;font-size:22px}
+.marca span{font-size:13px;color:var(--muted-claro)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:16px;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
+.btn-zap{background:var(--verde);color:#0B2914}
+.btn-ouro{background:var(--ouro);color:var(--navy)}
+.btn-linha{background:transparent;color:var(--texto);border:1px solid var(--borda)}
+.btn svg{flex:none}
+
+/* animações */
+.fade{animation:sobe .9s cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:.15s}
+@keyframes sobe{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:none}}
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.visivel{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){.fade{animation:none}.reveal{opacity:1;transform:none;transition:none}}
+
+/* hero */
+.hero{display:flex;flex-wrap:wrap;gap:56px;align-items:center;padding:16px 0 80px}
+.hero-foto{flex:1 1 360px;border-radius:28px;overflow:hidden;background:var(--navy2);aspect-ratio:5/6;max-height:640px}
+.hero-foto img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.hero-texto{flex:1 1 400px;display:flex;flex-direction:column;gap:28px}
+.hero h1{font-size:clamp(38px,5.2vw,60px);line-height:1.05}
+.sub{font-size:17px;color:var(--muted-claro);margin-top:14px;display:block}
+.depo{margin:0;max-width:480px;background:var(--navy2);border-radius:20px 20px 20px 6px;padding:20px 22px 16px}
+.depo blockquote{margin:0 0 10px;font-size:19px;line-height:1.45}
+.depo figcaption{font-size:13px;color:#9FB0C8}
+.chaves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:480px}
+.chaves img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:16px}
+
+/* reconhecimento */
+.rotulo{font-size:14px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ouro)}
+.reconhecimento{padding-bottom:88px;display:flex;flex-direction:column;gap:20px}
+.grade-rec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:14px}
+.grade-rec figure{margin:0;display:flex;flex-direction:column;gap:10px}
+.grade-rec img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:18px}
+.grade-rec figcaption{font-size:15px;color:#CFD8E6}
+
+/* imóveis */
+.secao-clara{background:var(--claro);color:var(--texto);padding:72px 0 88px;border-radius:32px 32px 0 0}
+.cab-imoveis{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:28px}
+.cab-imoveis h2{font-size:clamp(30px,4vw,42px)}
+.filtros{display:flex;flex-wrap:wrap;gap:12px}
+label.campo{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+select,input,textarea{font:inherit;font-size:15px;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--borda);background:#fff;color:var(--texto)}
+textarea{padding:12px 14px;min-height:120px;resize:vertical}
+.filtros select{min-width:180px}
+.grade-imoveis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:24px}
+.card{display:flex;flex-direction:column;background:#fff;border-radius:20px;overflow:hidden;text-decoration:none;color:var(--texto);box-shadow:0 1px 2px rgba(14,34,64,.06),0 8px 24px rgba(14,34,64,.07);transition:transform .25s ease,box-shadow .25s ease}
+.card:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(14,34,64,.08),0 16px 36px rgba(14,34,64,.12)}
+.card .capa{width:100%;aspect-ratio:4/3;background:var(--slot);object-fit:cover}
+.card .info{padding:18px 20px 22px;display:flex;flex-direction:column;gap:8px}
+.etiqueta{align-self:flex-start;font-size:13px;font-weight:600;color:#2B5A8C}
+.preco{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:24px}
+.preco small{font-size:15px;font-weight:500;color:var(--muted)}
+.linha{font-size:15px;color:var(--muted)}
+.vazio{padding:48px 24px;text-align:center;color:var(--muted);background:#fff;border-radius:20px}
+.rodape{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:32px 0 40px;font-size:14px;color:var(--muted-claro)}
+
+/* página do imóvel */
+.pag-claro{background:var(--claro);color:var(--texto);min-height:100vh}
+.barra{background:var(--navy);color:var(--texto-claro)}
+.barra .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:14px}
+.voltar{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;text-decoration:none}
+.galeria{display:flex;flex-direction:column;gap:10px}
+.galeria .principal{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:20px;background:var(--slot)}
+.miniaturas{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.miniaturas button{flex:none;width:96px;height:72px;padding:0;border:2px solid transparent;border-radius:12px;overflow:hidden;background:var(--slot);cursor:pointer}
+.miniaturas button.ativa{border-color:var(--ouro)}
+.miniaturas img{width:100%;height:100%;object-fit:cover}
+.detalhe{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;padding:32px 0 80px}
+.detalhe-principal{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:24px}
+.ficha{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.ficha div{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.ficha span{font-size:13px;color:var(--muted)}
+.ficha b{font-size:20px;font-weight:600}
+.descricao{font-size:16px;line-height:1.65;color:#33425A;white-space:pre-line;margin:0}
+.mapa{width:100%;aspect-ratio:16/8;border:0;border-radius:16px;background:var(--slot)}
+.contato{flex:1 1 340px;background:var(--navy);color:var(--texto-claro);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:18px;position:sticky;top:16px}
+.contato .corretor{display:flex;align-items:center;gap:14px}
+.contato .corretor img{width:56px;height:56px;border-radius:999px;object-fit:cover;object-position:center 15%}
+.contato label.campo{color:var(--muted-claro)}
+.contato input{background:var(--navy2);border-color:var(--navy3);color:var(--texto-claro)}
+.contato input::placeholder{color:#8FA3BF}
+.ou{display:flex;align-items:center;gap:12px;color:#9FB0C8;font-size:13px}
+.ou:before,.ou:after{content:"";flex:1;height:1px;background:#2A4370}
+@media (max-width:760px){.contato{position:static}}

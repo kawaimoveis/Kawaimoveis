@@ -1,0 +1,43 @@
+COMO COLOCAR O SITE NO AR (NETLIFY) — faz uma vez só
+=====================================================
+
+ANTES: troque seu número de WhatsApp
+- Abra o arquivo config.js e troque 5582900000000 pelo seu número (55 + DDD + número, só números).
+  (Se preferir, me mande o número que eu deixo pronto.)
+
+1) GITHUB (onde os arquivos do site ficam guardados)
+- Crie uma conta grátis em github.com.
+- Clique em "New repository", dê o nome kawa-imoveis, deixe "Private" e crie.
+- Clique em "uploading an existing file" e arraste TODOS os arquivos e pastas desta pasta
+  (index.html, imovel.html, admin.html, a pasta img, a pasta netlify, etc.). Clique em "Commit changes".
+  Dica: faça isso pelo computador, porque pelo celular o GitHub não aceita arrastar pastas.
+
+2) NETLIFY (onde o site fica no ar)
+- Crie uma conta grátis em netlify.com, entrando com a sua conta do GitHub.
+- "Add new project" > "Import an existing project" > GitHub > escolha kawa-imoveis.
+- Não precisa mudar nada nas configurações. Clique em "Deploy".
+
+3) SENHA DO ADMINISTRADOR
+- No Netlify, abra o projeto > "Project configuration" > "Environment variables" > "Add a variable".
+- Nome: ADMIN_SENHA     Valor: a senha que você quiser (forte, só sua).
+- Depois vá em "Deploys" > "Trigger deploy" > "Deploy project" para a senha valer.
+
+4) FORMULÁRIO "QUERO QUE VOCÊ ME CHAME"
+- No Netlify: "Forms" > "Enable form detection". Depois faça um novo deploy (igual ao passo 3).
+- Para receber os contatos por e-mail: "Project configuration" > "Notifications" > "Emails and webhooks" >
+  "Form submission notifications" > adicione seu e-mail.
+
+PRONTO. O DIA A DIA É SÓ ISSO:
+- Entre em  seusite.com.br/admin.html  pelo celular, digite a senha.
+- "+ Cadastrar imóvel": coloque as fotos, o valor, o bairro e as informações. Salvar. Já aparece no site.
+- Vendeu ou alugou? "Pausar" (some do site) ou "Excluir".
+- Nunca mais precisa mexer no GitHub nem no Netlify para cadastrar imóvel.
+
+5) DOMÍNIO PRÓPRIO (kawaimoveis.com.br) — quando quiser
+- Registre em registro.br (sem acento no nome).
+- No Netlify: "Domain management" > "Add a domain" > digite o domínio e siga as instruções.
+  O Netlify mostra os dados que você cola no Registro.br (em "DNS"). Leva algumas horas para funcionar.
+
+LIMITES DO PLANO GRÁTIS (sobra para começar)
+- O formulário do Netlify recebe 100 contatos por mês no plano grátis.
+- Fotos e imóveis ficam guardados no próprio Netlify.

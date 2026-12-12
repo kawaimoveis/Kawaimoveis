@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kawã · Corretor de Imóveis em Maceió</title>
+<meta name="description" content="Imóveis em Maceió com o corretor Kawã, CRECI/AL 11248.">
+<meta property="og:title" content="Kawã · Corretor de Imóveis em Maceió">
+<meta property="og:image" content="/img/kawa.jpg">
+<meta name="theme-color" content="#0E2240">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script src="/config.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="topo">
+    <a class="marca" href="/"><b>Kawã</b><span class="js-creci">CRECI/AL 11248</span></a>
+    <a class="btn btn-zap js-zap" href="#" style="min-height:44px;font-size:15px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>
+      WhatsApp</a>
+  </header>
+
+  <section class="hero">
+    <div class="hero-foto fade"><img src="/img/kawa.jpg" alt="Kawã, corretor de imóveis em Maceió"></div>
+    <div class="hero-texto fade d1">
+      <div>
+        <h1>Seu próximo endereço em Maceió começa aqui.</h1>
+        <span class="sub">Kawã · Corretor de Imóveis</span>
+      </div>
+      <figure class="depo">
+        <blockquote>“Obrigada Kawã, por todo apoio e por me ajudar a escolher e tomar a melhor decisão”</blockquote>
+        <figcaption>Cliente · via WhatsApp</figcaption>
+      </figure>
+      <div class="chaves">
+        <img src="/img/cli1.jpg" alt="Kawã entregando a chave a uma cliente">
+        <img src="/img/cli2.jpg" alt="Kawã entregando a chave a um cliente">
+        <img src="/img/cli3.jpg" alt="Kawã com clientes que realizaram o sonho do imóvel">
+      </div>
+      <a class="btn btn-ouro" href="#imoveis" style="align-self:flex-start;min-height:56px;padding:0 30px;font-size:17px">Ver imóveis disponíveis
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
+    </div>
+  </section>
+
+  <section class="reconhecimento reveal">
+    <span class="rotulo">Reconhecimento</span>
+    <div class="grade-rec">
+      <figure><img src="/img/rank_abril.jpg" alt="Ranking Top 3 de abril, Kawã em primeiro lugar" loading="lazy"><figcaption>1º lugar no ranking de abril</figcaption></figure>
+      <figure><img src="/img/rank_dez.jpg" alt="Ranking parcial de dezembro, Kawã em segundo lugar" loading="lazy"><figcaption>2º lugar no ranking de dezembro</figcaption></figure>
+      <figure><img src="/img/creci.jpg" alt="Kawã recebendo o registro no CRECI-AL" loading="lazy"><figcaption>Registro no CRECI-AL</figcaption></figure>
+      <figure><img src="/img/tv.jpg" alt="Kawã dando entrevista para a TV" loading="lazy"><figcaption>Entrevista na TV</figcaption></figure>
+    </div>
+  </section>
+</div>
+
+<section id="imoveis" class="secao-clara">
+  <div class="wrap">
+    <div class="cab-imoveis reveal">
+      <h2>Imóveis disponíveis</h2>
+      <div class="filtros">
+        <label class="campo">Bairro
+          <select id="f-bairro"><option value="">Todos os bairros</option></select></label>
+        <label class="campo">Faixa de preço
+          <select id="f-preco">
+            <option value="">Qualquer valor</option>
+            <option value="0-250000">Até R$ 250 mil</option>
+            <option value="250000-500000">R$ 250 a 500 mil</option>
+            <option value="500000-">Acima de R$ 500 mil</option>
+          </select></label>
+      </div>
+    </div>
+    <div id="lista" class="grade-imoveis" aria-live="polite"></div>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer class="rodape"><span><span class="js-creci-full">Kawã · Corretor de Imóveis · CRECI/AL 11248</span></span><span>Maceió, Alagoas</span></footer>
+</div>
+
+<script>
+(function () {
+  document.querySelectorAll(".js-zap").forEach(function (a) { a.href = linkWhatsApp("Olá Kawã, vim pelo seu site!"); a.target = "_blank"; a.rel = "noopener"; });
+  document.querySelectorAll(".js-creci").forEach(function (e) { e.textContent = SITE.creci; });
+  document.querySelectorAll(".js-creci-full").forEach(function (e) { e.textContent = "Kawã · Corretor de Imóveis · " + SITE.creci; });
+
+  var selBairro = document.getElementById("f-bairro");
+  BAIRROS.forEach(function (b) { var o = document.createElement("option"); o.value = b; o.textContent = b; selBairro.appendChild(o); });
+
+  var lista = document.getElementById("lista");
+  var imoveis = [];
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  function render() {
+    var b = selBairro.value, p = document.getElementById("f-preco").value;
+    var min = 0, max = Infinity;
+    if (p) { var parts = p.split("-"); min = Number(parts[0]) || 0; max = parts[1] ? Number(parts[1]) : Infinity; }
+    var filtrados = imoveis.filter(function (im) {
+      if (b && im.bairro !== b) return false;
+      var v = Number(im.preco) || 0;
+      if (p && (v < min || v > max)) return false;
+      return true;
+    });
+    if (!filtrados.length) {
+      lista.innerHTML = '<div class="vazio">' + (imoveis.length ? "Nenhum imóvel com esse filtro agora. Me chama no WhatsApp que eu procuro pra você." : "Em breve, novos imóveis por aqui.") + "</div>";
+      return;
+    }
+    lista.innerHTML = filtrados.map(function (im) {
+      var capa = im.fotos && im.fotos[0] ? '<img class="capa" src="/api/fotos?id=' + encodeURIComponent(im.fotos[0]) + '" alt="" loading="lazy">' : '<div class="capa"></div>';
+      var linha = [im.bairro, im.area ? im.area + " m²" : "", im.quartos ? im.quartos + (Number(im.quartos) === 1 ? " quarto" : " quartos") : ""].filter(Boolean).join(" · ");
+      return '<a class="card reveal" href="/imovel.html?id=' + encodeURIComponent(im.id) + '">' + capa +
+        '<div class="info">' + (im.etiqueta ? '<span class="etiqueta">' + esc(im.etiqueta) + "</span>" : "") +
+        '<span class="preco">' + esc(formatarValor(im.preco)) + (im.sufixo ? " <small>" + esc(im.sufixo) + "</small>" : "") + "</span>" +
+        '<span class="linha">' + esc(linha) + "</span></div></a>";
+    }).join("");
+    ativarAnimacoes();
+  }
+
+  selBairro.addEventListener("change", render);
+  document.getElementById("f-preco").addEventListener("change", render);
+
+  fetch("/api/imoveis").then(function (r) { return r.json(); }).then(function (d) {
+    imoveis = (d.imoveis || []).filter(function (i) { return i.ativo !== false; });
+    render();
+  }).catch(function () { lista.innerHTML = '<div class="vazio">Não foi possível carregar os imóveis agora.</div>'; });
+
+  ativarAnimacoes();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Administrador · Kawã</title>
+<meta name="theme-color" content="#0E2240">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script src="/config.js"></script>
+<style>
+body{background:var(--claro);color:var(--texto)}
+.adm{max-width:760px;margin:0 auto;padding:20px 16px 120px;display:flex;flex-direction:column;gap:20px}
+.cab{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cab h1{font-size:26px}
+.caixa{background:#fff;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:16px;box-shadow:0 1px 2px rgba(14,34,64,.06)}
+.dupla{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:14px}
+.item{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center;background:#fff;border-radius:16px;padding:12px;box-shadow:0 1px 2px rgba(14,34,64,.06)}
+.item img,.item .sem{width:84px;height:64px;border-radius:10px;object-fit:cover;background:var(--slot);flex:none}
+.item .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.item .txt b{font-family:"Space Grotesk",sans-serif;font-size:18px}
+.item .txt span{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acoes{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.mini{min-height:40px;padding:0 14px;font-size:14px;border-radius:999px;border:1px solid var(--borda);background:#fff;color:var(--texto);font-weight:600;cursor:pointer;font-family:inherit}
+.mini.perigo{color:#A3271F;border-color:#EBC6C2}
+.pausado{opacity:.55}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.foto{position:relative;border-radius:12px;overflow:hidden;background:var(--slot);aspect-ratio:1/1}
+.foto img{width:100%;height:100%;object-fit:cover}
+.foto .capa-tag{position:absolute;left:6px;top:6px;background:var(--navy);color:#fff;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px}
+.foto .ctrl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;padding:6px;gap:4px;background:linear-gradient(to top,rgba(14,34,64,.7),transparent)}
+.foto .ctrl button{width:32px;height:32px;border-radius:999px;border:0;background:#fff;color:var(--navy);font-weight:700;cursor:pointer}
+.foto .carregando{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted)}
+.add-foto{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;border:2px dashed var(--borda);border-radius:12px;color:var(--muted);font-weight:600;font-size:14px;cursor:pointer;text-align:center;padding:8px}
+.extra{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px}.extra input{min-width:0;width:100%}
+.check{display:flex;align-items:center;gap:10px;font-weight:600}
+.check input{width:22px;height:22px;min-height:0}
+.barra-salvar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--borda);padding:12px 16px;display:flex;justify-content:center;gap:10px}
+.aviso{padding:12px 14px;border-radius:12px;font-size:14px}
+.aviso.erro{background:#FBE9E7;color:#8A1F17}
+.aviso.ok{background:#E3F1E6;color:#1E5A2E}
+</style>
+</head>
+<body>
+<div class="adm">
+
+  <section id="tela-login" class="caixa" style="margin-top:12vh" hidden>
+    <h1 class="titulo" style="font-size:26px">Área do administrador</h1>
+    <form id="form-login" style="display:flex;flex-direction:column;gap:14px">
+      <label class="campo">Senha<input id="senha" type="password" autocomplete="current-password" required></label>
+      <div id="erro-login" class="aviso erro" hidden></div>
+      <button class="btn btn-ouro" type="submit">Entrar</button>
+    </form>
+  </section>
+
+  <section id="tela-lista" hidden>
+    <div class="cab"><h1 class="titulo">Meus imóveis</h1><button class="mini" id="sair">Sair</button></div>
+    <button class="btn btn-ouro" id="novo" style="width:100%;margin:16px 0">+ Cadastrar imóvel</button>
+    <div id="msg-lista"></div>
+    <div id="itens" style="display:flex;flex-direction:column;gap:10px"></div>
+    <p style="font-size:13px;color:var(--muted);margin-top:16px">Imóvel pausado some do site, mas continua salvo aqui.</p>
+  </section>
+
+  <section id="tela-form" hidden>
+    <div class="cab"><h1 class="titulo" id="titulo-form">Novo imóvel</h1><button class="mini" id="cancelar">Voltar</button></div>
+    <form id="form-imovel" style="display:flex;flex-direction:column;gap:16px;margin-top:16px">
+      <div class="caixa">
+        <b>Fotos</b>
+        <span style="font-size:13px;color:var(--muted);margin-top:-10px">A primeira foto é a capa. Use as setas para mudar a ordem.</span>
+        <div id="fotos" class="fotos"></div>
+        <input id="input-fotos" type="file" accept="image/*" multiple hidden>
+      </div>
+      <div class="caixa">
+        <div class="dupla">
+          <label class="campo">Valor (R$)<input id="preco" inputmode="numeric" placeholder="Ex: 250000" required></label>
+          <label class="campo">Texto depois do valor (opcional)<input id="sufixo" placeholder="Ex: /mês"></label>
+        </div>
+        <label class="campo">Etiqueta (opcional)<input id="etiqueta" placeholder="Ex: Minha Casa Minha Vida, Na planta, Aluguel"></label>
+        <div class="dupla">
+          <label class="campo">Bairro<select id="bairro" required><option value="">Escolha o bairro</option></select></label>
+          <label class="campo">Endereço ou condomínio (opcional)<input id="endereco" placeholder="Ex: Rua tal, Condomínio tal"></label>
+        </div>
+      </div>
+      <div class="caixa">
+        <b>Informações</b>
+        <span style="font-size:13px;color:var(--muted);margin-top:-10px">Deixe em branco o que não se aplica, que não aparece no site.</span>
+        <div class="dupla">
+          <label class="campo">Área (m²)<input id="area" inputmode="decimal"></label>
+          <label class="campo">Quartos<input id="quartos" inputmode="numeric"></label>
+          <label class="campo">Banheiros<input id="banheiros" inputmode="numeric"></label>
+          <label class="campo">Vagas<input id="vagas" inputmode="numeric"></label>
+        </div>
+        <div id="extras" style="display:flex;flex-direction:column;gap:8px"></div>
+        <button type="button" class="mini" id="add-extra" style="align-self:flex-start">+ Outra informação</button>
+        <label class="campo">Descrição<textarea id="descricao" placeholder="Como é o imóvel, o condomínio, o que tem por perto..."></textarea></label>
+        <label class="check"><input type="checkbox" id="ativo" checked> Mostrar no site</label>
+      </div>
+      <div id="msg-form"></div>
+    </form>
+    <div class="barra-salvar" id="barra-salvar" hidden>
+      <button class="btn btn-ouro" id="salvar" style="width:100%;max-width:728px">Salvar imóvel</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var senha = "";
+  try { senha = localStorage.getItem("kawa-senha") || ""; } catch (e) {}
+  var imoveis = [], editando = null, fotos = [], enviando = 0;
+  var $ = function (id) { return document.getElementById(id); };
+  var sel = $("bairro");
+  BAIRROS.forEach(function (b) { var o = document.createElement("option"); o.value = b; o.textContent = b; sel.appendChild(o); });
+
+  function mostrar(t) { ["tela-login", "tela-lista", "tela-form"].forEach(function (x) { $(x).hidden = x !== t; }); $("barra-salvar").hidden = t !== "tela-form"; window.scrollTo(0, 0); }
+  function aviso(el, tipo, txt) { $(el).innerHTML = txt ? '<div class="aviso ' + tipo + '"></div>' : ""; if (txt) $(el).firstChild.textContent = txt; }
+  function api(path, opts) {
+    opts = opts || {}; opts.headers = Object.assign({ "x-senha": senha }, opts.headers || {});
+    return fetch(path, opts).then(function (r) {
+      if (r.status === 401) { sair(); throw new Error("Senha incorreta."); }
+      return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.erro || "Algo deu errado. Tente de novo."); return d; });
+    });
+  }
+  function sair() { senha = ""; try { localStorage.removeItem("kawa-senha"); } catch (e) {} mostrar("tela-login"); }
+  $("sair").onclick = sair;
+
+  $("form-login").onsubmit = function (e) {
+    e.preventDefault(); senha = $("senha").value; $("erro-login").hidden = true;
+    fetch("/api/login", { method: "POST", headers: { "x-senha": senha } }).then(function (r) {
+      if (!r.ok) throw 0;
+      try { localStorage.setItem("kawa-senha", senha); } catch (e) {}
+      carregar();
+    }).catch(function () { $("erro-login").textContent = "Senha incorreta."; $("erro-login").hidden = false; });
+  };
+
+  function carregar() {
+    mostrar("tela-lista");
+    api("/api/imoveis?todos=1").then(function (d) { imoveis = d.imoveis || []; listar(); }).catch(function (e) { aviso("msg-lista", "erro", e.message); });
+  }
+
+  function listar() {
+    var c = $("itens"); c.innerHTML = "";
+    if (!imoveis.length) { c.innerHTML = '<div class="vazio">Nenhum imóvel cadastrado ainda.</div>'; return; }
+    imoveis.forEach(function (im) {
+      var d = document.createElement("div"); d.className = "item" + (im.ativo === false ? " pausado" : "");
+      d.innerHTML = (im.fotos && im.fotos[0] ? '<img alt="">' : '<div class="sem"></div>') +
+        '<div class="txt"><b></b><span></span></div><div class="acoes"><button class="mini" data-a="editar">Editar</button><button class="mini" data-a="pausar"></button><button class="mini perigo" data-a="excluir">Excluir</button></div>';
+      if (im.fotos && im.fotos[0]) d.querySelector("img").src = "/api/fotos?id=" + encodeURIComponent(im.fotos[0]);
+      d.querySelector("b").textContent = formatarValor(im.preco) + (im.sufixo ? " " + im.sufixo : "");
+      d.querySelector(".txt span").textContent = [im.etiqueta, im.bairro, im.ativo === false ? "Pausado" : ""].filter(Boolean).join(" · ");
+      d.querySelector('[data-a="pausar"]').textContent = im.ativo === false ? "Mostrar" : "Pausar";
+      d.querySelector('[data-a="editar"]').onclick = function () { abrir(im); };
+      d.querySelector('[data-a="pausar"]').onclick = function () {
+        var novo = Object.assign({}, im, { ativo: im.ativo === false });
+        api("/api/imoveis", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(novo) }).then(carregar).catch(function (e) { aviso("msg-lista", "erro", e.message); });
+      };
+      d.querySelector('[data-a="excluir"]').onclick = function () {
+        if (!window.confirm("Excluir esse imóvel e as fotos dele?")) return;
+        api("/api/imoveis?id=" + encodeURIComponent(im.id), { method: "DELETE" }).then(carregar).catch(function (e) { aviso("msg-lista", "erro", e.message); });
+      };
+      c.appendChild(d);
+    });
+  }
+
+  var campos = ["preco", "sufixo", "etiqueta", "bairro", "endereco", "area", "quartos", "banheiros", "vagas", "descricao"];
+  function abrir(im) {
+    editando = im ? im.id : null; aviso("msg-form", "", "");
+    $("titulo-form").textContent = im ? "Editar imóvel" : "Novo imóvel";
+    campos.forEach(function (k) { $(k).value = im && im[k] != null ? im[k] : ""; });
+    $("ativo").checked = !im || im.ativo !== false;
+    fotos = im && im.fotos ? im.fotos.map(function (id) { return { id: id }; }) : [];
+    $("extras").innerHTML = ""; ((im && im.extras) || []).forEach(function (e) { addExtra(e.nome, e.valor); });
+    desenharFotos(); mostrar("tela-form");
+  }
+  $("novo").onclick = function () { abrir(null); };
+  $("cancelar").onclick = function () { carregar(); };
+
+  function addExtra(nome, valor) {
+    var d = document.createElement("div"); d.className = "extra";
+    d.innerHTML = '<input placeholder="Ex: Andar" aria-label="Nome da informação"><input placeholder="Ex: 5º" aria-label="Valor da informação"><button type="button" class="mini perigo" aria-label="Remover">×</button>';
+    d.children[0].value = nome || ""; d.children[1].value = valor || "";
+    d.children[2].onclick = function () { d.remove(); };
+    $("extras").appendChild(d);
+  }
+  $("add-extra").onclick = function () { addExtra(); };
+
+  function desenharFotos() {
+    var c = $("fotos"); c.innerHTML = "";
+    fotos.forEach(function (f, i) {
+      var d = document.createElement("div"); d.className = "foto";
+      if (f.id) { var img = document.createElement("img"); img.src = f.preview || "/api/fotos?id=" + encodeURIComponent(f.id); img.alt = ""; d.appendChild(img); }
+      else { var l = document.createElement("div"); l.className = "carregando"; l.textContent = f.erro ? "Falhou" : "Enviando..."; d.appendChild(l); }
+      if (i === 0) { var t = document.createElement("span"); t.className = "capa-tag"; t.textContent = "Capa"; d.appendChild(t); }
+      var ctrl = document.createElement("div"); ctrl.className = "ctrl";
+      ctrl.innerHTML = '<button type="button" aria-label="Mover para a esquerda">‹</button><button type="button" aria-label="Remover foto">×</button><button type="button" aria-label="Mover para a direita">›</button>';
+      ctrl.children[0].onclick = function () { if (i > 0) { fotos.splice(i - 1, 0, fotos.splice(i, 1)[0]); desenharFotos(); } };
+      ctrl.children[1].onclick = function () { fotos.splice(i, 1); desenharFotos(); };
+      ctrl.children[2].onclick = function () { if (i < fotos.length - 1) { fotos.splice(i + 1, 0, fotos.splice(i, 1)[0]); desenharFotos(); } };
+      d.appendChild(ctrl); c.appendChild(d);
+    });
+    var add = document.createElement("label"); add.className = "add-foto"; add.htmlFor = "input-fotos"; add.textContent = "+ Adicionar fotos"; c.appendChild(add);
+  }
+
+  function reduzir(file) {
+    return new Promise(function (ok, falha) {
+      var img = new Image(), u = URL.createObjectURL(file);
+      img.onload = function () {
+        var max = 1600, w = img.naturalWidth, h = img.naturalHeight, r = Math.min(1, max / Math.max(w, h));
+        var cv = document.createElement("canvas"); cv.width = Math.round(w * r); cv.height = Math.round(h * r);
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u);
+        cv.toBlob(function (b) { b ? ok(b) : falha(new Error("Não deu para ler a foto.")); }, "image/jpeg", 0.82);
+      };
+      img.onerror = function () { falha(new Error("Formato de foto não suportado.")); };
+      img.src = u;
+    });
+  }
+
+  $("input-fotos").onchange = function () {
+    Array.prototype.forEach.call(this.files, function (file) {
+      var f = {}; fotos.push(f); enviando++;
+      reduzir(file).then(function (blob) {
+        f.preview = URL.createObjectURL(blob);
+        return api("/api/fotos", { method: "POST", headers: { "content-type": "image/jpeg" }, body: blob });
+      }).then(function (d) { f.id = d.id; }).catch(function (e) { f.erro = true; aviso("msg-form", "erro", e.message); })
+        .then(function () { enviando--; desenharFotos(); });
+    });
+    this.value = ""; desenharFotos();
+  };
+
+  $("salvar").onclick = function () {
+    if (enviando) return aviso("msg-form", "erro", "Espere as fotos terminarem de enviar.");
+    var form = $("form-imovel"); if (!form.reportValidity()) return;
+    var preco = Number(String($("preco").value).replace(/\D/g, ""));
+    if (!preco) return aviso("msg-form", "erro", "Coloque o valor só com números. Ex: 250000");
+    var dados = { id: editando, ativo: $("ativo").checked, fotos: fotos.filter(function (f) { return f.id; }).map(function (f) { return f.id; }), extras: [] };
+    campos.forEach(function (k) { dados[k] = String($(k).value).trim(); });
+    dados.preco = preco;
+    $("extras").querySelectorAll(".extra").forEach(function (d) { var n = d.children[0].value.trim(), v = d.children[1].value.trim(); if (n && v) dados.extras.push({ nome: n, valor: v }); });
+    $("salvar").disabled = true; $("salvar").textContent = "Salvando...";
+    api("/api/imoveis", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(dados) })
+      .then(function () { carregar(); aviso("msg-lista", "ok", "Imóvel salvo. Já está no site."); })
+      .catch(function (e) { aviso("msg-form", "erro", e.message); })
+      .then(function () { $("salvar").disabled = false; $("salvar").textContent = "Salvar imóvel"; });
+  };
+
+  if (senha) carregar(); else mostrar("tela-login");
+})();
+</script>
+</body>
+</html>

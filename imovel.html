@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imóvel · Kawã Corretor</title>
+<meta name="theme-color" content="#0E2240">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script src="/config.js"></script>
+</head>
+<body class="pag-claro">
+<header class="barra"><div class="wrap">
+  <a class="voltar" href="/#imoveis">← Voltar aos imóveis</a>
+  <span style="font-size:13px;color:var(--muted-claro)" class="js-creci">Kawã · CRECI/AL 11248</span>
+</div></header>
+
+<main class="wrap" style="padding-top:28px">
+  <div class="galeria fade">
+    <img id="foto-principal" class="principal" alt="">
+    <div id="miniaturas" class="miniaturas"></div>
+  </div>
+
+  <div class="detalhe">
+    <div class="detalhe-principal fade d1">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <span id="etiqueta" class="etiqueta" hidden></span>
+        <h1 id="preco" class="titulo" style="font-size:clamp(32px,4.5vw,46px)"></h1>
+        <span id="local" style="font-size:16px;color:var(--muted)"></span>
+      </div>
+      <div id="ficha" class="ficha"></div>
+      <div id="bloco-desc" style="display:flex;flex-direction:column;gap:10px" hidden>
+        <h2 style="font-size:22px">Sobre o imóvel</h2>
+        <p id="descricao" class="descricao"></p>
+      </div>
+      <div id="bloco-mapa" style="display:flex;flex-direction:column;gap:10px" hidden>
+        <h2 style="font-size:22px">Localização</h2>
+        <iframe id="mapa" class="mapa" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mapa do imóvel"></iframe>
+      </div>
+    </div>
+
+    <aside class="contato reveal">
+      <div class="corretor">
+        <img src="/img/kawa.jpg" alt="Kawã">
+        <div style="display:flex;flex-direction:column;gap:2px"><b style="font-size:17px">Kawã</b><span style="font-size:13px;color:var(--muted-claro)" class="js-creci2">Corretor · CRECI/AL 11248</span></div>
+      </div>
+      <span class="titulo" style="font-size:22px;line-height:1.25">Gostou desse imóvel?</span>
+      <a id="btn-zap" class="btn btn-zap" href="#" target="_blank" rel="noopener" style="min-height:54px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>
+        <span>Quero saber mais pelo WhatsApp</span></a>
+      <div class="ou">sem pressa?</div>
+      <form name="contato" method="POST" action="/obrigado.html" data-netlify="true" netlify-honeypot="campo-extra" style="display:flex;flex-direction:column;gap:12px">
+        <input type="hidden" name="form-name" value="contato">
+        <input type="hidden" name="imovel" id="campo-imovel">
+        <p hidden><label>Não preencha: <input name="campo-extra"></label></p>
+        <span style="font-size:15px;color:#CFD8E6">Deixe seu contato que eu te chamo.</span>
+        <label class="campo">Seu nome<input name="nome" required placeholder="Como posso te chamar?" autocomplete="name"></label>
+        <label class="campo">Telefone com DDD<input name="telefone" type="tel" required placeholder="(82) 9 0000-0000" autocomplete="tel"></label>
+        <button class="btn btn-ouro" type="submit">Quero que você me chame</button>
+      </form>
+    </aside>
+  </div>
+</main>
+
+<script>
+(function () {
+  document.querySelector(".js-creci").textContent = "Kawã · " + SITE.creci;
+  document.querySelector(".js-creci2").textContent = "Corretor · " + SITE.creci;
+  var id = new URLSearchParams(location.search).get("id");
+  function voltarErro(msg) { document.querySelector("main").innerHTML = '<div class="vazio" style="margin:48px 0">' + msg + ' <a href="/#imoveis" style="color:#2B5A8C">Ver outros imóveis</a></div>'; }
+  if (!id) return voltarErro("Imóvel não encontrado.");
+
+  fetch("/api/imoveis?id=" + encodeURIComponent(id)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+    var im = d.imovel; if (!im || im.ativo === false) return voltarErro("Esse imóvel não está mais disponível.");
+    var valor = formatarValor(im.preco) + (im.sufixo ? " " + im.sufixo : "");
+    document.title = valor + " · " + (im.bairro || "Maceió") + " · Kawã Corretor";
+    if (im.etiqueta) { var et = document.getElementById("etiqueta"); et.textContent = im.etiqueta; et.hidden = false; }
+    document.getElementById("preco").textContent = valor;
+    document.getElementById("local").textContent = [im.endereco, im.bairro, "Maceió – AL"].filter(Boolean).join(", ");
+
+    var fotos = im.fotos || [];
+    var principal = document.getElementById("foto-principal"), minis = document.getElementById("miniaturas");
+    function url(f) { return "/api/fotos?id=" + encodeURIComponent(f); }
+    if (fotos.length) principal.src = url(fotos[0]); else principal.removeAttribute("src");
+    if (fotos.length > 1) fotos.forEach(function (f, i) {
+      var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Foto " + (i + 1));
+      if (!i) b.className = "ativa";
+      var img = document.createElement("img"); img.src = url(f); img.alt = ""; img.loading = "lazy"; b.appendChild(img);
+      b.onclick = function () { principal.src = url(f); minis.querySelectorAll("button").forEach(function (x) { x.className = ""; }); b.className = "ativa"; };
+      minis.appendChild(b);
+    });
+
+    var ficha = [["Área", im.area ? im.area + " m²" : ""], ["Quartos", im.quartos], ["Banheiros", im.banheiros], ["Vagas", im.vagas]];
+    (im.extras || []).forEach(function (e) { if (e && e.nome) ficha.push([e.nome, e.valor]); });
+    document.getElementById("ficha").innerHTML = ficha.filter(function (f) { return f[1] !== undefined && f[1] !== null && String(f[1]).trim() !== ""; })
+      .map(function (f) { return "<div><span></span><b></b></div>"; }).join("");
+    var cells = document.querySelectorAll("#ficha div"), k = 0;
+    ficha.forEach(function (f) { if (f[1] !== undefined && f[1] !== null && String(f[1]).trim() !== "") { cells[k].querySelector("span").textContent = f[0]; cells[k].querySelector("b").textContent = f[1]; k++; } });
+
+    if (im.descricao) { document.getElementById("descricao").textContent = im.descricao; document.getElementById("bloco-desc").hidden = false; }
+    var q = [im.endereco, im.bairro, "Maceió", "AL"].filter(Boolean).join(", ");
+    if (im.endereco || im.bairro) { document.getElementById("mapa").src = "https://www.google.com/maps?q=" + encodeURIComponent(q) + "&output=embed"; document.getElementById("bloco-mapa").hidden = false; }
+
+    var resumo = valor + (im.bairro ? " no " + im.bairro : "");
+    document.getElementById("btn-zap").href = linkWhatsApp("Olá Kawã, quero saber mais desse imóvel: " + resumo + " — " + location.href);
+    document.getElementById("campo-imovel").value = resumo + " (" + location.href + ")";
+    ativarAnimacoes();
+  }).catch(function () { voltarErro("Não foi possível carregar esse imóvel."); });
+})();
+</script>
+</body>
+</html>
